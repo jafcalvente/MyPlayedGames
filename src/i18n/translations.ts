@@ -104,6 +104,15 @@ export interface Translations {
   formNotesPlaceholder: string;
   saving: string;
 
+  // Autocomplete & cover lookup
+  searchingGames: string;
+  suggestionsLabel: string;
+  suggestionsAttribution: string;
+  findCoverButton: string;
+  findingCovers: string;
+  noCoversFound: string;
+  coverPickerHint: string;
+
   // Confirm delete dialog
   confirmDeleteTitle: string;
   confirmDeleteBody: (title: string) => string;
@@ -283,6 +292,14 @@ export const translations: Record<Language, Translations> = {
     formNotesLabel: 'Notas / recuerdos',
     formNotesPlaceholder: 'Qué te pareció, con quién jugaste, si conseguiste el platino…',
     saving: 'Guardando…',
+
+    searchingGames: 'Buscando juegos…',
+    suggestionsLabel: 'Sugerencias de juegos',
+    suggestionsAttribution: 'Títulos y carátulas vía Wikipedia',
+    findCoverButton: 'Buscar carátula automáticamente',
+    findingCovers: 'Buscando carátulas…',
+    noCoversFound: 'No se encontraron carátulas para este título.',
+    coverPickerHint: 'Toca una carátula para usarla:',
 
     confirmDeleteTitle: '¿Eliminar este juego?',
     confirmDeleteBody: (title) => `Se eliminará «${title}» de tu registro de juegos.`,
@@ -470,6 +487,14 @@ export const translations: Record<Language, Translations> = {
     formNotesLabel: 'Notes / memories',
     formNotesPlaceholder: 'Thoughts, who you played with, platinum trophy notes…',
     saving: 'Saving…',
+
+    searchingGames: 'Searching games…',
+    suggestionsLabel: 'Game suggestions',
+    suggestionsAttribution: 'Titles & covers via Wikipedia',
+    findCoverButton: 'Find cover automatically',
+    findingCovers: 'Finding covers…',
+    noCoversFound: 'No covers found for this title.',
+    coverPickerHint: 'Tap a cover to use it:',
 
     confirmDeleteTitle: 'Delete this game?',
     confirmDeleteBody: (title) => `"${title}" will be removed from your game log.`,

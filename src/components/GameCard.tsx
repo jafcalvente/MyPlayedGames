@@ -28,6 +28,7 @@ export function GameCard({ game, lang, t, onEdit, onDelete }: GameCardProps) {
             className="game-cover-img"
             loading="lazy"
             decoding="async"
+            referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
           />
         ) : (

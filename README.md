@@ -7,7 +7,7 @@ Registro personal y privado de juegos de **PlayStation** y **Switch**, pensado p
 
 ## Características
 
-- **Solo lo necesario:** título, plataforma (`PlayStation` o `Switch`), estado (`Jugando`, `Terminado`, `En pausa`, `Abandonado`), fecha aproximada (año y mes opcional), puntuación (`1–5`), notas/recuerdos y **carátula opcional** (URL o subida de imagen con compresión automática a WebP ligero).
+- **Solo lo necesario:** título, plataforma (`PlayStation` o `Switch`), estado (`Jugando`, `Terminado`, `En pausa`, `Abandonado`), fecha aproximada (año y mes opcional), puntuación (`1–5`), notas/recuerdos y **carátula opcional** (autocompletado de títulos y carátulas vía la API gratuita de Wikipedia, URL manual o subida de imagen con compresión automática a WebP ligero).
 - **Privada con tu cuenta de Google (Firebase Spark gratuito):** sesión persistente en móvil y escritorio y sincronización en tiempo real en Cloud Firestore con reglas de seguridad restringidas **exclusivamente a tu Gmail**.
 - **Modo local inmediato + copia JSON:** funciona sin configurar nada desde el primer minuto en el navegador y permite exportar/importar copias de seguridad en JSON.
 - **Bilingüe (`ES | EN`):** arranca en español con selector en la cabecera persistido en `localStorage`.

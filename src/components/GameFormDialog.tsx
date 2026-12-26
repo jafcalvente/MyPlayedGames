@@ -1,6 +1,16 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { ImagePlus, Link as LinkIcon, LoaderCircle, Star, Trash2, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  Gamepad2,
+  ImagePlus,
+  Link as LinkIcon,
+  LoaderCircle,
+  Sparkles,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { getMonthOptions, type Translations } from '../i18n/translations';
+import { searchGamesWikipedia, type GameSuggestion } from '../services/gameSearch';
 import type { GameEntry, GameStatus, Language, Platform } from '../types/game';
 import { useDialogLightDismiss } from '../utils/dialog';
 import { compressCoverImage, isValidRemoteCoverUrl } from '../utils/image';
@@ -36,10 +46,14 @@ export function GameFormDialog({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const coverUrlInputRef = useRef<HTMLInputElement | null>(null);
+  const skipNextSearchRef = useRef(true);
+  const coverSearchControllerRef = useRef<AbortController | null>(null);
+
   const headingId = useId();
   const titleId = useId();
   const titleHintId = useId();
   const titleErrorId = useId();
+  const listboxId = useId();
   const coverUrlId = useId();
   const coverHintId = useId();
   const coverErrorId = useId();
@@ -63,6 +77,17 @@ export function GameFormDialog({
   const [compressing, setCompressing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  // Wikipedia autocomplete state
+  const [suggestions, setSuggestions] = useState<GameSuggestion[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+
+  // On-demand cover finder state
+  const [findingCovers, setFindingCovers] = useState(false);
+  const [coverCandidates, setCoverCandidates] = useState<GameSuggestion[]>([]);
+  const [coverLookupEmpty, setCoverLookupEmpty] = useState(false);
+
   const months = getMonthOptions(lang);
 
   useDialogLightDismiss(dialogRef, isOpen);
@@ -72,6 +97,7 @@ export function GameFormDialog({
     if (!dialog) return;
 
     if (isOpen) {
+      skipNextSearchRef.current = true;
       if (editingGame) {
         setTitle(editingGame.title);
         setPlatform(editingGame.platform);
@@ -99,20 +125,152 @@ export function GameFormDialog({
       setCoverUrlTouched(false);
       setCompressing(false);
       setSubmitting(false);
+      setSuggestions([]);
+      setIsSearching(false);
+      setDropdownOpen(false);
+      setActiveIndex(-1);
+      setFindingCovers(false);
+      setCoverCandidates([]);
+      setCoverLookupEmpty(false);
 
       if (!dialog.open) {
         dialog.showModal();
       }
-    } else if (dialog.open) {
-      dialog.close();
+    } else {
+      coverSearchControllerRef.current?.abort();
+      coverSearchControllerRef.current = null;
+      if (dialog.open) {
+        dialog.close();
+      }
     }
   }, [isOpen, editingGame]);
+
+  // Debounced Wikipedia title autocomplete
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (skipNextSearchRef.current) {
+      skipNextSearchRef.current = false;
+      return;
+    }
+
+    const trimmed = title.trim();
+    if (trimmed.length < 2) {
+      setSuggestions([]);
+      setIsSearching(false);
+      setDropdownOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+
+    const controller = new AbortController();
+    setIsSearching(true);
+
+    const timer = window.setTimeout(() => {
+      void searchGamesWikipedia(trimmed, controller.signal)
+        .then((results) => {
+          if (controller.signal.aborted) return;
+          setSuggestions(results);
+          setActiveIndex(-1);
+          setDropdownOpen(results.length > 0);
+        })
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          setSuggestions([]);
+          setDropdownOpen(false);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsSearching(false);
+          }
+        });
+    }, 320);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [title, isOpen]);
 
   const titleTrimmed = title.trim();
   const showTitleError = titleTouched && titleTrimmed.length === 0;
   const isRemoteUrlValid =
     coverMode !== 'url' || coverUrl.startsWith('data:image/') || isValidRemoteCoverUrl(coverUrl);
   const showCoverUrlError = coverMode === 'url' && coverUrlTouched && !isRemoteUrlValid;
+  const showDropdown = dropdownOpen && suggestions.length > 0;
+  const activeOptionId =
+    showDropdown && activeIndex >= 0 && activeIndex < suggestions.length
+      ? `${listboxId}-option-${suggestions[activeIndex].id}`
+      : undefined;
+
+  const applySuggestion = (item: GameSuggestion) => {
+    skipNextSearchRef.current = true;
+    setTitle(item.title);
+    setSuggestions([]);
+    setDropdownOpen(false);
+    setActiveIndex(-1);
+    setCoverLookupEmpty(false);
+    setCoverCandidates([]);
+
+    if (item.coverUrl) {
+      setCoverUrl(item.coverUrl);
+      setCoverMode('url');
+      setCoverError('');
+      setCoverUrlTouched(false);
+    }
+  };
+
+  const handleTitleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!showDropdown) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+    } else if (e.key === 'Enter' && activeIndex >= 0 && activeIndex < suggestions.length) {
+      e.preventDefault();
+      applySuggestion(suggestions[activeIndex]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      setDropdownOpen(false);
+      setActiveIndex(-1);
+    }
+  };
+
+  const handleFindCovers = async () => {
+    const query = title.trim();
+    if (query.length < 2) return;
+
+    coverSearchControllerRef.current?.abort();
+    const controller = new AbortController();
+    coverSearchControllerRef.current = controller;
+
+    setFindingCovers(true);
+    setCoverLookupEmpty(false);
+    setCoverError('');
+
+    try {
+      const results = await searchGamesWikipedia(query, controller.signal);
+      if (controller.signal.aborted) return;
+      const withCovers = results.filter((r) => Boolean(r.coverUrl)).slice(0, 4);
+      setCoverCandidates(withCovers);
+      if (withCovers.length === 0) {
+        setCoverLookupEmpty(true);
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setCoverCandidates([]);
+        setCoverLookupEmpty(true);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setFindingCovers(false);
+      }
+    }
+  };
 
   const handleFileChange = async (file: File | undefined) => {
     if (!file) return;
@@ -194,27 +352,96 @@ export function GameFormDialog({
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="modal-form">
-        <div className="field">
+        <div className="field title-combobox">
           <label htmlFor={titleId} className="field-label">
             {t.formTitleLabel}
           </label>
           <span id={titleHintId} className="field-hint">
             {t.formTitleHint}
           </span>
-          <input
-            ref={titleInputRef}
-            id={titleId}
-            type="text"
-            required
-            autoFocus
-            className="input"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => setTitleTouched(true)}
-            placeholder={t.formTitlePlaceholder}
-            aria-invalid={showTitleError ? 'true' : 'false'}
-            aria-describedby={showTitleError ? `${titleHintId} ${titleErrorId}` : titleHintId}
-          />
+          <div className="title-input-wrap">
+            <input
+              ref={titleInputRef}
+              id={titleId}
+              type="text"
+              required
+              autoFocus
+              autoComplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showDropdown}
+              aria-controls={listboxId}
+              aria-activedescendant={activeOptionId}
+              className="input title-input"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setCoverLookupEmpty(false);
+              }}
+              onFocus={() => {
+                if (suggestions.length > 0) setDropdownOpen(true);
+              }}
+              onBlur={() => {
+                setTitleTouched(true);
+                setDropdownOpen(false);
+                setActiveIndex(-1);
+              }}
+              onKeyDown={handleTitleKeyDown}
+              placeholder={t.formTitlePlaceholder}
+              aria-invalid={showTitleError ? 'true' : 'false'}
+              aria-describedby={showTitleError ? `${titleHintId} ${titleErrorId}` : titleHintId}
+            />
+            {isSearching && (
+              <span className="input-spinner" aria-label={t.searchingGames}>
+                <LoaderCircle size={16} className="spin" aria-hidden="true" />
+              </span>
+            )}
+          </div>
+
+          {showDropdown && (
+            <div className="suggestions-panel">
+              <ul
+                id={listboxId}
+                role="listbox"
+                aria-label={t.suggestionsLabel}
+                className="suggestions-dropdown"
+              >
+                {suggestions.map((item, idx) => (
+                  <li
+                    key={item.id}
+                    id={`${listboxId}-option-${item.id}`}
+                    role="option"
+                    aria-selected={idx === activeIndex}
+                    className={`suggestion-item ${idx === activeIndex ? 'is-active' : ''}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => applySuggestion(item)}
+                  >
+                    <div className="suggestion-thumb" aria-hidden="true">
+                      {item.coverUrl ? (
+                        <img
+                          src={item.coverUrl}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <Gamepad2 size={16} />
+                      )}
+                    </div>
+                    <div className="suggestion-copy">
+                      <span className="suggestion-title">{item.title}</span>
+                      {item.description && (
+                        <span className="suggestion-desc">{item.description}</span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="suggestions-footer">{t.suggestionsAttribution}</div>
+            </div>
+          )}
+
           {showTitleError && (
             <p id={titleErrorId} className="field-error" role="alert">
               <span role="img" aria-label={t.errorIconLabel}>
@@ -361,6 +588,61 @@ export function GameFormDialog({
             </button>
           </div>
 
+          <div className="cover-finder-row">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={titleTrimmed.length < 2 || findingCovers}
+              onClick={() => void handleFindCovers()}
+            >
+              {findingCovers ? (
+                <>
+                  <LoaderCircle size={15} className="spin" aria-hidden="true" />
+                  <span>{t.findingCovers}</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles size={15} aria-hidden="true" />
+                  <span>{t.findCoverButton}</span>
+                </>
+              )}
+            </button>
+            <span className="field-hint">{t.suggestionsAttribution}</span>
+          </div>
+
+          {coverLookupEmpty && <p className="field-hint cover-lookup-empty">{t.noCoversFound}</p>}
+
+          {coverCandidates.length > 0 && (
+            <div className="cover-candidates-wrap">
+              <span className="field-hint">{t.coverPickerHint}</span>
+              <div className="cover-candidates">
+                {coverCandidates.map((cand) => (
+                  <button
+                    key={cand.id}
+                    type="button"
+                    className={`cover-candidate-btn ${coverUrl === cand.coverUrl ? 'is-selected' : ''}`}
+                    aria-pressed={coverUrl === cand.coverUrl}
+                    aria-label={cand.title}
+                    title={cand.title}
+                    onClick={() => {
+                      setCoverUrl(cand.coverUrl);
+                      setCoverMode('url');
+                      setCoverError('');
+                      setCoverUrlTouched(false);
+                    }}
+                  >
+                    <img
+                      src={cand.coverUrl}
+                      alt={cand.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {coverMode === 'url' ? (
             <div className="cover-input-group">
               <span id={coverHintId} className="field-hint">
@@ -428,7 +710,12 @@ export function GameFormDialog({
 
           {coverUrl && isRemoteUrlValid && (
             <div className="cover-preview-row">
-              <img src={coverUrl} alt={t.formCoverPreviewAlt} className="cover-preview-img" />
+              <img
+                src={coverUrl}
+                alt={t.formCoverPreviewAlt}
+                className="cover-preview-img"
+                referrerPolicy="no-referrer"
+              />
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"

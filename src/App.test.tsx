@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from './App';
+import { clearGameSearchCache } from './services/gameSearch';
 
 describe('App (local mode)', () => {
   beforeEach(() => {
     localStorage.clear();
+    clearGameSearchCache();
     document.documentElement.lang = 'es';
     let meta = document.querySelector('meta[name="color-scheme"]');
     if (!meta) {
@@ -13,6 +15,15 @@ describe('App (local mode)', () => {
       document.head.appendChild(meta);
     }
     meta.setAttribute('content', 'light dark');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ query: { pages: {} } }),
+    } as Response);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('starts in Spanish and toggles cleanly to English', () => {
@@ -84,6 +95,45 @@ describe('App (local mode)', () => {
     expect(localStorage.getItem('mpg-color-scheme')).toBe('dark');
     expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
       'dark',
+    );
+  });
+
+  it('autocompletes game title and fills cover art from Wikipedia suggestions', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        query: {
+          pages: {
+            '77070226': {
+              pageid: 77070226,
+              index: 1,
+              title: 'Astro Bot (video game)',
+              description: '2024 video game',
+              thumbnail: {
+                source: 'https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg',
+              },
+            },
+          },
+        },
+      }),
+    } as Response);
+
+    render(<App />);
+    const addButtons = screen.getAllByRole('button', { name: 'Añadir juego' });
+    fireEvent.click(addButtons[addButtons.length - 1]);
+
+    const dialog = screen.getByRole('dialog', { name: 'Añadir juego' });
+    const titleInput = within(dialog).getByLabelText('Título del juego');
+    fireEvent.change(titleInput, { target: { value: 'Astro' } });
+
+    const option = await within(dialog).findByRole('option', { name: /Astro Bot/i });
+    fireEvent.click(option);
+
+    expect(titleInput).toHaveValue('Astro Bot');
+    const previewImg = within(dialog).getByAltText('Vista previa de la carátula');
+    expect(previewImg).toHaveAttribute(
+      'src',
+      'https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg',
     );
   });
 });
