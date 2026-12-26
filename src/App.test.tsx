@@ -74,8 +74,13 @@ describe('App (local mode)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Mario Kart 8 Deluxe' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Vista carátulas' })).toBeInTheDocument();
     });
+    expect(within(screen.getByRole('region', { name: 'Vista carátulas' })).getByText('Mario Kart 8 Deluxe')).toBeInTheDocument();
+
+    // Switch to detailed view to verify heading, notes, and card delete action
+    fireEvent.click(screen.getByRole('button', { name: 'Vista detallada' }));
+    expect(screen.getByRole('heading', { name: 'Mario Kart 8 Deluxe' })).toBeInTheDocument();
     const card = screen.getByRole('article');
     expect(within(card).getByText('Partidas en casa')).toBeInTheDocument();
 
@@ -152,7 +157,7 @@ describe('App (local mode)', () => {
     );
   });
 
-  it('switches to cover gallery view, shows cover or title placeholder, and opens edit dialog with delete button', async () => {
+  it('defaults to cover gallery view, toggles and persists view mode, and deletes from edit dialog', async () => {
     localStorage.setItem(
       'mpg-local-games',
       JSON.stringify([
@@ -186,6 +191,15 @@ describe('App (local mode)', () => {
     );
 
     render(<App />);
+    expect(screen.getByRole('button', { name: 'Vista carátulas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(localStorage.getItem('mpg-view-mode')).toBe('covers');
+
+    // Toggle to detailed view and back to cover gallery to confirm persistence
+    fireEvent.click(screen.getByRole('button', { name: 'Vista detallada' }));
+    expect(localStorage.getItem('mpg-view-mode')).toBe('cards');
     fireEvent.click(screen.getByRole('button', { name: 'Vista carátulas' }));
     expect(localStorage.getItem('mpg-view-mode')).toBe('covers');
 

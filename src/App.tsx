@@ -48,7 +48,7 @@ function loadSavedViewMode(): ViewMode {
   } catch {
     // ignore storage errors
   }
-  return 'cards';
+  return 'covers';
 }
 
 function loadSavedTheme(): ThemePreference {
