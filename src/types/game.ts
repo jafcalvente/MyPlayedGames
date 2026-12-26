@@ -4,6 +4,8 @@ export type GameStatus = 'playing' | 'completed' | 'paused' | 'dropped';
 
 export type SortOption = 'playedDateDesc' | 'updatedAtDesc' | 'ratingDesc' | 'titleAsc';
 
+export type ViewMode = 'cards' | 'covers';
+
 export type Language = 'es' | 'en';
 
 export type ThemePreference = 'system' | 'light' | 'dark';

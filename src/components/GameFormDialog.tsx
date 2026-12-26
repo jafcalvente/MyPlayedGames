@@ -33,6 +33,7 @@ interface GameFormDialogProps {
   t: Translations;
   onClose: () => void;
   onSubmit: (data: GameFormData) => Promise<void>;
+  onDeleteRequest?: (game: GameEntry) => void;
 }
 
 export function GameFormDialog({
@@ -42,6 +43,7 @@ export function GameFormDialog({
   t,
   onClose,
   onSubmit,
+  onDeleteRequest,
 }: GameFormDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
@@ -743,6 +745,16 @@ export function GameFormDialog({
         </div>
 
         <div className="modal-footer">
+          {editingGame && onDeleteRequest && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-danger-ghost modal-delete-btn"
+              onClick={() => onDeleteRequest(editingGame)}
+            >
+              <Trash2 size={15} aria-hidden="true" />
+              <span>{t.deleteGame}</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-secondary"

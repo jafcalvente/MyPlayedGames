@@ -54,6 +54,9 @@ export interface Translations {
   sortOptions: Record<SortOption, string>;
   clearFilters: string;
   resultsCount: (shown: number, total: number) => string;
+  viewModeLabel: string;
+  viewModeCards: string;
+  viewModeCovers: string;
 
   // Platforms & statuses
   platforms: Record<Platform, string>;
@@ -178,7 +181,7 @@ export interface Translations {
 export const translations: Record<Language, Translations> = {
   es: {
     appName: 'MyPlayedGames',
-    appTagline: 'Tu registro personal de PlayStation y Switch',
+    appTagline: 'Mis juegos jugados de PlayStation y Switch',
     languageToggleLabel: 'Idioma',
     settings: 'Ajustes',
     addGame: 'Añadir juego',
@@ -237,6 +240,9 @@ export const translations: Record<Language, Translations> = {
     },
     clearFilters: 'Limpiar filtros',
     resultsCount: (shown, total) => `${shown} de ${total}`,
+    viewModeLabel: 'Modo de visualización',
+    viewModeCards: 'Vista detallada',
+    viewModeCovers: 'Vista carátulas',
 
     platforms: {
       playstation: 'PlayStation',
@@ -375,7 +381,7 @@ export const translations: Record<Language, Translations> = {
   },
   en: {
     appName: 'MyPlayedGames',
-    appTagline: 'Your personal PlayStation and Switch game log',
+    appTagline: 'My played PlayStation & Switch games',
     languageToggleLabel: 'Language',
     settings: 'Settings',
     addGame: 'Add game',
@@ -432,6 +438,9 @@ export const translations: Record<Language, Translations> = {
     },
     clearFilters: 'Clear filters',
     resultsCount: (shown, total) => `${shown} of ${total}`,
+    viewModeLabel: 'View mode',
+    viewModeCards: 'Detailed view',
+    viewModeCovers: 'Cover gallery',
 
     platforms: {
       playstation: 'PlayStation',

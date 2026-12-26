@@ -1,10 +1,12 @@
-import { Plus, Search, X } from 'lucide-react';
+import { LayoutGrid, LayoutList, Plus, Search, X } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
-import type { FilterState, GameStatus, Platform, SortOption } from '../types/game';
+import type { FilterState, GameStatus, Platform, SortOption, ViewMode } from '../types/game';
 
 interface FilterBarProps {
   t: Translations;
   filter: FilterState;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
   shownCount: number;
   totalCount: number;
   onChange: (next: Partial<FilterState>) => void;
@@ -15,6 +17,8 @@ interface FilterBarProps {
 export function FilterBar({
   t,
   filter,
+  viewMode,
+  onViewModeChange,
   shownCount,
   totalCount,
   onChange,
@@ -107,6 +111,29 @@ export function FilterBar({
               {t.clearFilters}
             </button>
           )}
+
+          <div className="view-toggle" role="group" aria-label={t.viewModeLabel}>
+            <button
+              type="button"
+              className={`view-toggle-btn ${viewMode === 'cards' ? 'is-active' : ''}`}
+              aria-pressed={viewMode === 'cards'}
+              aria-label={t.viewModeCards}
+              title={t.viewModeCards}
+              onClick={() => onViewModeChange('cards')}
+            >
+              <LayoutList size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={`view-toggle-btn ${viewMode === 'covers' ? 'is-active' : ''}`}
+              aria-pressed={viewMode === 'covers'}
+              aria-label={t.viewModeCovers}
+              title={t.viewModeCovers}
+              onClick={() => onViewModeChange('covers')}
+            >
+              <LayoutGrid size={16} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
 

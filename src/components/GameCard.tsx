@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calendar, Pencil, Star, Trash2 } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import type { GameEntry, Language } from '../types/game';
@@ -15,6 +15,11 @@ interface GameCardProps {
 
 export function GameCard({ game, lang, t, onEdit, onDelete }: GameCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [game.coverUrl]);
+
   const dateLabel = formatPlayedDate(game.playedYear, game.playedMonth, lang);
   const showCover = Boolean(game.coverUrl && isSafeCoverUrl(game.coverUrl) && !imgFailed);
 

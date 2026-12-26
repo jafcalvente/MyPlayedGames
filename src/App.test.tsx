@@ -3,6 +3,18 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { App } from './App';
 import { clearGameSearchCache } from './services/gameSearch';
 
+vi.mock('./services/firebase', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./services/firebase')>();
+  return {
+    ...actual,
+    getActiveFirebaseConfig: () => ({
+      config: null,
+      source: 'none' as const,
+      hasEnvConfig: false,
+    }),
+  };
+});
+
 describe('App (local mode)', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -26,11 +38,14 @@ describe('App (local mode)', () => {
     vi.restoreAllMocks();
   });
 
-  it('starts in Spanish and toggles cleanly to English', () => {
+  it('starts in Spanish with updated tagline, no stats cards, and toggles cleanly to English', () => {
     render(<App />);
+    expect(screen.getByText('Mis juegos jugados de PlayStation y Switch')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Total' })).not.toBeInTheDocument();
     expect(screen.getByText('Aún no has registrado ningún juego')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByText('My played PlayStation & Switch games')).toBeInTheDocument();
     expect(screen.getByText('No games logged yet')).toBeInTheDocument();
     expect(localStorage.getItem('mpg-lang')).toBe('en');
   });
@@ -135,5 +150,64 @@ describe('App (local mode)', () => {
       'src',
       'https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg',
     );
+  });
+
+  it('switches to cover gallery view, shows cover or title placeholder, and opens edit dialog with delete button', async () => {
+    localStorage.setItem(
+      'mpg-local-games',
+      JSON.stringify([
+        {
+          id: 'g-cover',
+          title: 'Astro Bot',
+          platform: 'playstation',
+          status: 'completed',
+          playedYear: 2025,
+          playedMonth: 9,
+          rating: 5,
+          notes: 'Obra maestra',
+          coverUrl: 'https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg',
+          createdAt: 100,
+          updatedAt: 200,
+        },
+        {
+          id: 'g-nocover',
+          title: 'Balatro',
+          platform: 'switch',
+          status: 'playing',
+          playedYear: 2026,
+          playedMonth: 1,
+          rating: 4,
+          notes: '',
+          coverUrl: '',
+          createdAt: 110,
+          updatedAt: 210,
+        },
+      ]),
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vista carátulas' }));
+    expect(localStorage.getItem('mpg-view-mode')).toBe('covers');
+
+    const gallery = screen.getByRole('region', { name: 'Vista carátulas' });
+    expect(within(gallery).getByAltText('Astro Bot')).toHaveAttribute(
+      'src',
+      'https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg',
+    );
+    expect(within(gallery).getByText('Balatro')).toBeInTheDocument();
+
+    // Clicking a cover tile opens the Edit dialog with the Delete action available
+    fireEvent.click(within(gallery).getByRole('button', { name: 'Editar Balatro' }));
+    const editDialog = screen.getByRole('dialog', { name: 'Editar juego' });
+    expect(within(editDialog).getByRole('button', { name: 'Eliminar' })).toBeInTheDocument();
+
+    // Deleting from Edit dialog removes the game after confirmation
+    fireEvent.click(within(editDialog).getByRole('button', { name: 'Eliminar' }));
+    const confirmDialog = screen.getByRole('dialog', { name: '¿Eliminar este juego?' });
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Eliminar juego' }));
+
+    await waitFor(() => {
+      expect(within(gallery).queryByText('Balatro')).not.toBeInTheDocument();
+    });
   });
 });

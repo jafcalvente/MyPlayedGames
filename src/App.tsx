@@ -4,10 +4,10 @@ import { CloudUpload, Gamepad2, LoaderCircle, Plus, ShieldAlert, Sparkles } from
 import { ConfirmDeleteDialog } from './components/ConfirmDeleteDialog';
 import { FilterBar } from './components/FilterBar';
 import { GameCard } from './components/GameCard';
+import { GameCoverTile } from './components/GameCoverTile';
 import { GameFormDialog, type GameFormData } from './components/GameFormDialog';
 import { Header } from './components/Header';
 import { SettingsDialog, type SettingsTab } from './components/SettingsDialog';
-import { StatsBar } from './components/StatsBar';
 import { loadSavedLanguage, saveLanguage, translations } from './i18n/translations';
 import {
   batchUploadGames,
@@ -33,11 +33,23 @@ import type {
   GameEntry,
   Language,
   ThemePreference,
+  ViewMode,
 } from './types/game';
 import { exportGamesToJson, mergeGames, parseImportedGames } from './utils/backup';
-import { computeStats, createGameId, filterAndSortGames } from './utils/games';
+import { createGameId, filterAndSortGames } from './utils/games';
 
 const THEME_STORAGE_KEY = 'mpg-color-scheme';
+const VIEW_MODE_STORAGE_KEY = 'mpg-view-mode';
+
+function loadSavedViewMode(): ViewMode {
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (saved === 'cards' || saved === 'covers') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'cards';
+}
 
 function loadSavedTheme(): ThemePreference {
   try {
@@ -85,6 +97,7 @@ export function App() {
     status: 'all',
     sort: 'playedDateDesc',
   });
+  const [viewMode, setViewMode] = useState<ViewMode>(loadSavedViewMode);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingGame, setEditingGame] = useState<GameEntry | null>(null);
@@ -106,6 +119,14 @@ export function App() {
     document.documentElement.lang = lang;
     saveLanguage(lang);
   }, [lang]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [viewMode]);
 
   // Keep color-scheme meta & cross-tab preference in sync
   useEffect(() => {
@@ -216,7 +237,6 @@ export function App() {
   const isCloudMode = configState.config !== null;
   const activeGames = isCloudMode ? cloudGames : localGames;
 
-  const stats = useMemo(() => computeStats(activeGames), [activeGames]);
   const visibleGames = useMemo(
     () => filterAndSortGames(activeGames, filter),
     [activeGames, filter],
@@ -524,28 +544,11 @@ export function App() {
 
         {canShowLibrary && (
           <>
-            <StatsBar
-              t={t}
-              stats={stats}
-              filter={filter}
-              onSelectPlatform={(platform) =>
-                setFilter((prev) => ({
-                  ...prev,
-                  platform,
-                  status: platform === 'all' ? 'all' : prev.status,
-                }))
-              }
-              onSelectCompleted={() =>
-                setFilter((prev) => ({
-                  ...prev,
-                  status: prev.status === 'completed' ? 'all' : 'completed',
-                }))
-              }
-            />
-
             <FilterBar
               t={t}
               filter={filter}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
               shownCount={visibleGames.length}
               totalCount={activeGames.length}
               onChange={(next) => setFilter((prev) => ({ ...prev, ...next }))}
@@ -581,8 +584,19 @@ export function App() {
                   {t.clearFilters}
                 </button>
               </section>
+            ) : viewMode === 'covers' ? (
+              <section className="covers-grid" aria-label={t.viewModeCovers}>
+                {visibleGames.map((game) => (
+                  <GameCoverTile
+                    key={game.id}
+                    game={game}
+                    t={t}
+                    onSelect={handleOpenEdit}
+                  />
+                ))}
+              </section>
             ) : (
-              <section className="games-grid" aria-label={t.appName}>
+              <section className="games-grid" aria-label={t.viewModeCards}>
                 {visibleGames.map((game) => (
                   <GameCard
                     key={game.id}
@@ -621,6 +635,11 @@ export function App() {
           setEditingGame(null);
         }}
         onSubmit={handleSaveGame}
+        onDeleteRequest={(game) => {
+          setFormOpen(false);
+          setEditingGame(null);
+          setDeletingGame(game);
+        }}
       />
 
       <ConfirmDeleteDialog
