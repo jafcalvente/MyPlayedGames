@@ -16,6 +16,7 @@ export interface Translations {
   copied: string;
 
   // Auth & sync
+  accountMenuLabel: string;
   signInWithGoogle: string;
   signOut: string;
   localMode: string;
@@ -194,7 +195,8 @@ export const translations: Record<Language, Translations> = {
     copy: 'Copiar',
     copied: 'Copiado',
 
-    signInWithGoogle: 'Iniciar sesión con Google',
+    accountMenuLabel: 'Cuenta y opciones',
+    signInWithGoogle: 'Iniciar sesión',
     signOut: 'Cerrar sesión',
     localMode: 'Modo local',
     synced: 'Sincronizado',
@@ -260,9 +262,8 @@ export const translations: Record<Language, Translations> = {
       'Añade tu primer juego de PlayStation o Switch para llevar un recuerdo ordenado de lo que vas jugando.',
     emptyFilterTitle: 'No hay juegos que coincidan',
     emptyFilterBody: 'Prueba a cambiar la búsqueda o a limpiar los filtros seleccionados.',
-    signedOutTitle: 'Tu biblioteca privada te espera',
-    signedOutBody:
-      'Inicia sesión con tu cuenta de Google para acceder a tus juegos sincronizados en tu Mac y tu móvil.',
+    signedOutTitle: 'Tu biblioteca de juegos te espera',
+    signedOutBody: 'Inicia sesión para acceder a tu biblioteca de juegos.',
     noDateLabel: 'Sin fecha',
     noRatingLabel: 'Sin valorar',
 
@@ -394,7 +395,8 @@ export const translations: Record<Language, Translations> = {
     copy: 'Copy',
     copied: 'Copied',
 
-    signInWithGoogle: 'Sign in with Google',
+    accountMenuLabel: 'Account & options',
+    signInWithGoogle: 'Sign in',
     signOut: 'Sign out',
     localMode: 'Local mode',
     synced: 'Synced',
@@ -458,9 +460,8 @@ export const translations: Record<Language, Translations> = {
       'Add your first PlayStation or Switch game to keep a tidy log of everything you have played.',
     emptyFilterTitle: 'No matching games',
     emptyFilterBody: 'Try adjusting your search or clearing the active filters.',
-    signedOutTitle: 'Your private library is waiting',
-    signedOutBody:
-      'Sign in with your Google account to access your synced games on both desktop and mobile.',
+    signedOutTitle: 'Your game library is waiting',
+    signedOutBody: 'Sign in to access your game library.',
     noDateLabel: 'No date',
     noRatingLabel: 'Unrated',
 

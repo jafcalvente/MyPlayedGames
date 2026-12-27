@@ -38,16 +38,26 @@ describe('App (local mode)', () => {
     vi.restoreAllMocks();
   });
 
-  it('starts in Spanish with updated tagline, no stats cards, and toggles cleanly to English', () => {
+  it('starts in Spanish with updated tagline, no stats cards, and toggles cleanly to English via user popover', () => {
     render(<App />);
     expect(screen.getByText('Mis juegos jugados de PlayStation y Switch')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Total' })).not.toBeInTheDocument();
     expect(screen.getByText('Aún no has registrado ningún juego')).toBeInTheDocument();
 
+    // Open user avatar popover to access language toggle
+    fireEvent.click(screen.getByRole('button', { name: 'Cuenta y opciones' }));
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByText('My played PlayStation & Switch games')).toBeInTheDocument();
     expect(screen.getByText('No games logged yet')).toBeInTheDocument();
     expect(localStorage.getItem('mpg-lang')).toBe('en');
+  });
+
+  it('shows icon-only Add Game button in the filter toolbar', () => {
+    render(<App />);
+    const toolbarAddBtn = document.querySelector('.desktop-add-btn');
+    expect(toolbarAddBtn).toBeInTheDocument();
+    expect(toolbarAddBtn).toHaveAttribute('aria-label', 'Añadir juego');
+    expect(toolbarAddBtn?.textContent).toBe('');
   });
 
   it('validates title, adds a game, filters by platform, and deletes it', async () => {
@@ -107,8 +117,9 @@ describe('App (local mode)', () => {
     });
   });
 
-  it('opens settings and lets user switch appearance theme', () => {
+  it('opens settings from user popover and lets user switch appearance theme', () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cuenta y opciones' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ajustes' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Apariencia' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Oscuro' }));

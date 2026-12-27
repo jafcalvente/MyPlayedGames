@@ -1,11 +1,14 @@
+import { useId, useRef } from 'react';
 import {
   Cloud,
   CloudOff,
   Gamepad2,
   LoaderCircle,
+  LogIn,
   LogOut,
   Settings,
   ShieldAlert,
+  User,
 } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import type { CloudStatus, Language } from '../types/game';
@@ -33,6 +36,53 @@ export function Header({
   onSignOut,
   onOpenSettings,
 }: HeaderProps) {
+  const popoverId = useId();
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+
+  const closePopover = () => {
+    const el = popoverRef.current as (HTMLDivElement & { hidePopover?: () => void }) | null;
+    el?.hidePopover?.();
+  };
+
+  const isSignedIn =
+    cloudStatus === 'syncing' ||
+    cloudStatus === 'synced' ||
+    cloudStatus === 'error' ||
+    cloudStatus === 'access-denied';
+
+  const statusDotVariant =
+    cloudStatus === 'synced'
+      ? 'success'
+      : cloudStatus === 'syncing' || cloudStatus === 'initializing'
+        ? 'accent'
+        : cloudStatus === 'error' || cloudStatus === 'access-denied'
+          ? 'danger'
+          : 'neutral';
+
+  const statusLabel =
+    cloudStatus === 'synced'
+      ? t.synced
+      : cloudStatus === 'syncing'
+        ? t.syncing
+        : cloudStatus === 'initializing'
+          ? t.connecting
+          : cloudStatus === 'error'
+            ? t.syncError
+            : cloudStatus === 'access-denied'
+              ? t.accessDeniedTitle
+              : cloudStatus === 'unconfigured'
+                ? t.localMode
+                : t.signInWithGoogle;
+
+  const statusPillClass =
+    cloudStatus === 'synced'
+      ? 'status-pill--success'
+      : cloudStatus === 'error' || cloudStatus === 'access-denied'
+        ? 'status-pill--danger'
+        : cloudStatus === 'unconfigured'
+          ? 'status-pill--local'
+          : 'status-pill--neutral';
+
   return (
     <header className="app-header">
       <div className="container header-inner">
@@ -47,113 +97,119 @@ export function Header({
         </div>
 
         <div className="header-actions">
-          {cloudStatus === 'unconfigured' && (
-            <button
-              type="button"
-              className="status-pill status-pill--local"
-              onClick={onOpenSettings}
-            >
-              <CloudOff size={15} aria-hidden="true" />
-              <span className="status-pill-text">{t.localMode}</span>
-            </button>
-          )}
-
-          {cloudStatus === 'initializing' && (
-            <span className="status-pill status-pill--neutral">
-              <LoaderCircle size={15} className="spin" aria-hidden="true" />
-              <span className="status-pill-text">{t.connecting}</span>
-            </span>
-          )}
-
-          {cloudStatus === 'signed-out' && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={onSignIn}>
-              {t.signInWithGoogle}
-            </button>
-          )}
-
-          {(cloudStatus === 'syncing' || cloudStatus === 'synced' || cloudStatus === 'error') && (
-            <div className="account-cluster">
-              <span
-                className={`status-pill ${
-                  cloudStatus === 'error'
-                    ? 'status-pill--danger'
-                    : cloudStatus === 'syncing'
-                      ? 'status-pill--neutral'
-                      : 'status-pill--success'
-                }`}
-                title={userEmail ?? undefined}
-              >
-                {cloudStatus === 'syncing' ? (
-                  <LoaderCircle size={14} className="spin" aria-hidden="true" />
-                ) : (
-                  <Cloud size={14} aria-hidden="true" />
-                )}
-                <span className="status-pill-text">
-                  {cloudStatus === 'syncing'
-                    ? t.syncing
-                    : cloudStatus === 'error'
-                      ? t.syncError
-                      : t.synced}
-                </span>
-              </span>
-              {userPhotoUrl ? (
-                <img
-                  src={userPhotoUrl}
-                  alt={userEmail ?? ''}
-                  className="avatar"
-                  referrerPolicy="no-referrer"
-                />
-              ) : null}
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={onSignOut}
-                title={t.signOut}
-                aria-label={t.signOut}
-              >
-                <LogOut size={18} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
-          {cloudStatus === 'access-denied' && (
-            <button
-              type="button"
-              className="status-pill status-pill--danger"
-              onClick={onSignOut}
-            >
-              <ShieldAlert size={15} aria-hidden="true" />
-              <span className="status-pill-text">{t.signOut}</span>
-            </button>
-          )}
-
           <button
             type="button"
-            className="icon-btn"
-            onClick={onOpenSettings}
-            title={t.settings}
-            aria-label={t.settings}
+            className="avatar-trigger"
+            popoverTarget={popoverId}
+            aria-label={t.accountMenuLabel}
+            title={userEmail ?? t.accountMenuLabel}
           >
-            <Settings size={19} aria-hidden="true" />
+            {userPhotoUrl ? (
+              <img
+                src={userPhotoUrl}
+                alt=""
+                className="avatar-trigger-img"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <User size={19} aria-hidden="true" />
+            )}
+            <span
+              className={`avatar-status-dot avatar-status-dot--${statusDotVariant}`}
+              aria-hidden="true"
+            />
           </button>
 
-          <div className="lang-toggle" role="group" aria-label={t.languageToggleLabel}>
-            <button
-              type="button"
-              className={`lang-btn ${lang === 'es' ? 'is-active' : ''}`}
-              aria-pressed={lang === 'es'}
-              onClick={() => onLanguageChange('es')}
-            >
-              ES
-            </button>
-            <button
-              type="button"
-              className={`lang-btn ${lang === 'en' ? 'is-active' : ''}`}
-              aria-pressed={lang === 'en'}
-              onClick={() => onLanguageChange('en')}
-            >
-              EN
-            </button>
+          <div
+            ref={popoverRef}
+            id={popoverId}
+            {...({ popover: 'auto' } as Record<string, string>)}
+            className="account-popover"
+            aria-label={t.accountMenuLabel}
+          >
+            <div className="popover-account-header">
+              {userEmail && <span className="popover-email">{userEmail}</span>}
+              <span className={`status-pill ${statusPillClass}`}>
+                {cloudStatus === 'syncing' || cloudStatus === 'initializing' ? (
+                  <LoaderCircle size={13} className="spin" aria-hidden="true" />
+                ) : cloudStatus === 'unconfigured' ? (
+                  <CloudOff size={13} aria-hidden="true" />
+                ) : cloudStatus === 'access-denied' ? (
+                  <ShieldAlert size={13} aria-hidden="true" />
+                ) : (
+                  <Cloud size={13} aria-hidden="true" />
+                )}
+                <span>{statusLabel}</span>
+              </span>
+            </div>
+
+            <div className="popover-divider" role="separator" />
+
+            <div className="popover-actions">
+              {cloudStatus === 'signed-out' && (
+                <button
+                  type="button"
+                  className="popover-item popover-item--primary"
+                  onClick={() => {
+                    closePopover();
+                    onSignIn();
+                  }}
+                >
+                  <LogIn size={16} aria-hidden="true" />
+                  <span>{t.signInWithGoogle}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="popover-item"
+                onClick={() => {
+                  closePopover();
+                  onOpenSettings();
+                }}
+              >
+                <Settings size={16} aria-hidden="true" />
+                <span>{t.settings}</span>
+              </button>
+
+              {isSignedIn && (
+                <button
+                  type="button"
+                  className="popover-item popover-item--danger"
+                  onClick={() => {
+                    closePopover();
+                    onSignOut();
+                  }}
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  <span>{t.signOut}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="popover-divider" role="separator" />
+
+            <div className="popover-lang-row">
+              <span className="popover-lang-label">{t.languageToggleLabel}</span>
+              <div className="lang-toggle" role="group" aria-label={t.languageToggleLabel}>
+                <button
+                  type="button"
+                  className={`lang-btn ${lang === 'es' ? 'is-active' : ''}`}
+                  aria-pressed={lang === 'es'}
+                  onClick={() => onLanguageChange('es')}
+                >
+                  ES
+                </button>
+                <button
+                  type="button"
+                  className={`lang-btn ${lang === 'en' ? 'is-active' : ''}`}
+                  aria-pressed={lang === 'en'}
+                  onClick={() => onLanguageChange('en')}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

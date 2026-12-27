@@ -53,9 +53,14 @@ export function FilterBar({
           )}
         </div>
 
-        <button type="button" className="btn btn-primary desktop-add-btn" onClick={onAddGame}>
-          <Plus size={18} aria-hidden="true" />
-          <span>{t.addGame}</span>
+        <button
+          type="button"
+          className="btn btn-primary btn-icon-only desktop-add-btn"
+          onClick={onAddGame}
+          aria-label={t.addGame}
+          title={t.addGame}
+        >
+          <Plus size={20} aria-hidden="true" />
         </button>
       </div>
 
