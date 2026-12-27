@@ -235,9 +235,9 @@ export const translations: Record<Language, Translations> = {
     filterStatusAll: 'Todos los estados',
     sortLabel: 'Ordenar',
     sortOptions: {
-      playedDateDesc: 'Fecha jugado (recientes)',
+      playedDateDesc: 'Fecha jugado',
       updatedAtDesc: 'Última edición',
-      ratingDesc: 'Mayor puntuación',
+      ratingDesc: 'Puntuación',
       titleAsc: 'Título (A–Z)',
     },
     clearFilters: 'Limpiar filtros',
@@ -433,9 +433,9 @@ export const translations: Record<Language, Translations> = {
     filterStatusAll: 'All statuses',
     sortLabel: 'Sort',
     sortOptions: {
-      playedDateDesc: 'Played date (newest)',
+      playedDateDesc: 'Played date',
       updatedAtDesc: 'Last updated',
-      ratingDesc: 'Highest rating',
+      ratingDesc: 'Rating',
       titleAsc: 'Title (A–Z)',
     },
     clearFilters: 'Clear filters',

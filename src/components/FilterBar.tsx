@@ -89,7 +89,7 @@ export function FilterBar({
             onChange={(e) => onChange({ status: e.target.value as 'all' | GameStatus })}
           >
             <option value="all">{t.filterStatusAll}</option>
-            {(['playing', 'completed', 'paused', 'dropped'] as const).map((st) => (
+            {(['playing', 'completed', 'dropped'] as const).map((st) => (
               <option key={st} value={st}>
                 {t.statuses[st]}
               </option>

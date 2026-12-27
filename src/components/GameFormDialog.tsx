@@ -103,7 +103,7 @@ export function GameFormDialog({
       if (editingGame) {
         setTitle(editingGame.title);
         setPlatform(editingGame.platform);
-        setStatus(editingGame.status);
+        setStatus(editingGame.status === 'paused' ? 'playing' : editingGame.status);
         setPlayedYear(editingGame.playedYear ? String(editingGame.playedYear) : '');
         setPlayedMonth(editingGame.playedMonth ? String(editingGame.playedMonth) : '');
         setRating(editingGame.rating);
@@ -482,7 +482,7 @@ export function GameFormDialog({
               value={status}
               onChange={(e) => setStatus(e.target.value as GameStatus)}
             >
-              {(['playing', 'completed', 'paused', 'dropped'] as const).map((st) => (
+              {(['playing', 'completed', 'dropped'] as const).map((st) => (
                 <option key={st} value={st}>
                   {t.statuses[st]}
                 </option>
