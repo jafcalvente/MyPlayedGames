@@ -40,6 +40,7 @@ describe('App (local mode)', () => {
 
   it('starts in Spanish with updated tagline, no stats cards, and toggles cleanly to English via user popover', () => {
     render(<App />);
+    expect(document.querySelector('.brand-title')?.textContent).toBe('My·Played·Games');
     expect(screen.getByText('Mis juegos jugados de PlayStation y Switch')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Total' })).not.toBeInTheDocument();
     expect(screen.getByText('Aún no has registrado ningún juego')).toBeInTheDocument();

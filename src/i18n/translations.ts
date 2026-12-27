@@ -181,7 +181,7 @@ export interface Translations {
 
 export const translations: Record<Language, Translations> = {
   es: {
-    appName: 'MyPlayedGames',
+    appName: 'My·Played·Games',
     appTagline: 'Mis juegos jugados de PlayStation y Switch',
     languageToggleLabel: 'Idioma',
     settings: 'Ajustes',
@@ -381,7 +381,7 @@ export const translations: Record<Language, Translations> = {
     errorIconLabel: 'Error',
   },
   en: {
-    appName: 'MyPlayedGames',
+    appName: 'My·Played·Games',
     appTagline: 'My played PlayStation & Switch games',
     languageToggleLabel: 'Language',
     settings: 'Settings',

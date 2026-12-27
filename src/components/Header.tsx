@@ -91,7 +91,9 @@ export function Header({
             <Gamepad2 size={22} />
           </span>
           <div className="brand-text">
-            <span className="brand-title">{t.appName}</span>
+            <span className="brand-title">
+              My<span className="brand-dot">·</span>Played<span className="brand-dot">·</span>Games
+            </span>
             <span className="brand-tagline">{t.appTagline}</span>
           </div>
         </div>

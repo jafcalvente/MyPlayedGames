@@ -26,8 +26,13 @@
 
   --ps: light-dark(#005ec4, #60a5fa);
   --ps-soft: light-dark(rgba(0, 94, 196, 0.11), rgba(96, 165, 250, 0.18));
+  --ps-brand: #0070d1;
   --switch: light-dark(#d92626, #f87171);
   --switch-soft: light-dark(rgba(217, 38, 38, 0.1), rgba(248, 113, 113, 0.18));
+  --switch-brand: #e60012;
+
+  --font-ps: 'Exo 2', system-ui, -apple-system, sans-serif;
+  --font-switch: 'Outfit', system-ui, -apple-system, sans-serif;
 
   --success: light-dark(#15803d, #4ade80);
   --success-soft: light-dark(rgba(21, 128, 61, 0.11), rgba(74, 222, 128, 0.16));
@@ -129,7 +134,7 @@ textarea {
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #0066cc 0%, #1e293b 52%, #dc2626 100%);
+  background: linear-gradient(135deg, var(--ps-brand) 0%, var(--switch-brand) 100%);
   color: #ffffff;
   flex-shrink: 0;
 }
@@ -143,8 +148,14 @@ textarea {
 .brand-title {
   font-size: 1.05rem;
   font-weight: 750;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.15;
+}
+
+.brand-dot {
+  margin-inline: 3px;
+  color: var(--text-muted);
+  font-weight: 900;
 }
 
 .brand-tagline {
@@ -654,6 +665,7 @@ button.status-pill {
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
+  transition: opacity 140ms ease, transform 120ms ease, box-shadow 140ms ease;
 }
 
 .pill-btn.is-active {
@@ -662,16 +674,54 @@ button.status-pill {
   color: var(--surface);
 }
 
-.pill-btn--playstation.is-active {
-  background: var(--ps);
-  border-color: var(--ps);
+.pill-btn--playstation {
+  background: var(--ps-brand);
+  border-color: var(--ps-brand);
   color: #ffffff;
+  font-family: var(--font-ps);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  opacity: 0.78;
+}
+
+.pill-btn--playstation:hover {
+  opacity: 1;
+}
+
+.pill-btn--playstation.is-active {
+  background: var(--ps-brand);
+  border-color: var(--ps-brand);
+  color: #ffffff;
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ps-brand);
+}
+
+.pill-btn--switch {
+  background: var(--switch-brand);
+  border-color: var(--switch-brand);
+  color: #ffffff;
+  font-family: var(--font-switch);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  opacity: 0.78;
+}
+
+.pill-btn--switch:hover {
+  opacity: 1;
 }
 
 .pill-btn--switch.is-active {
-  background: var(--switch);
-  border-color: var(--switch);
+  background: var(--switch-brand);
+  border-color: var(--switch-brand);
   color: #ffffff;
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--switch-brand);
 }
 
 .filter-selects {
@@ -824,13 +874,18 @@ textarea:user-invalid {
 }
 
 .badge-platform--playstation {
-  background: var(--ps-soft);
-  color: var(--ps);
+  background: var(--ps-brand);
+  color: #ffffff;
+  font-family: var(--font-ps);
+  letter-spacing: 0.025em;
 }
 
 .badge-platform--switch {
-  background: var(--switch-soft);
-  color: var(--switch);
+  background: var(--switch-brand);
+  color: #ffffff;
+  font-family: var(--font-switch);
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 .badge-status--playing {
@@ -1124,14 +1179,46 @@ dialog::backdrop {
   box-shadow: var(--shadow-sm);
 }
 
-.segment-btn--playstation.is-active {
-  background: var(--ps);
+.segment-btn--playstation {
+  background: var(--ps-brand);
   color: #ffffff;
+  font-family: var(--font-ps);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  opacity: 0.45;
+  transition: opacity 140ms ease, box-shadow 140ms ease;
+}
+
+.segment-btn--playstation:hover {
+  opacity: 0.78;
+}
+
+.segment-btn--playstation.is-active {
+  background: var(--ps-brand);
+  color: #ffffff;
+  opacity: 1;
+  box-shadow: 0 2px 10px rgba(0, 112, 209, 0.35);
+}
+
+.segment-btn--switch {
+  background: var(--switch-brand);
+  color: #ffffff;
+  font-family: var(--font-switch);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  opacity: 0.45;
+  transition: opacity 140ms ease, box-shadow 140ms ease;
+}
+
+.segment-btn--switch:hover {
+  opacity: 0.78;
 }
 
 .segment-btn--switch.is-active {
-  background: var(--switch);
+  background: var(--switch-brand);
   color: #ffffff;
+  opacity: 1;
+  box-shadow: 0 2px 10px rgba(230, 0, 18, 0.35);
 }
 
 .rating-picker {
@@ -1415,9 +1502,35 @@ dialog::backdrop {
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.cover-tile:hover {
+.cover-tile:hover,
+.cover-tile:focus-within {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+}
+
+.cover-tile--playstation:hover,
+.cover-tile--playstation:focus-within {
+  box-shadow:
+    0 0 0 2px var(--ps-brand),
+    0 12px 28px rgba(0, 112, 209, 0.45),
+    0 0 22px rgba(0, 112, 209, 0.35);
+}
+
+.cover-tile--playstation:hover .cover-tile-btn,
+.cover-tile--playstation:focus-within .cover-tile-btn {
+  border-color: var(--ps-brand);
+}
+
+.cover-tile--switch:hover,
+.cover-tile--switch:focus-within {
+  box-shadow:
+    0 0 0 2px var(--switch-brand),
+    0 12px 28px rgba(230, 0, 18, 0.45),
+    0 0 22px rgba(230, 0, 18, 0.35);
+}
+
+.cover-tile--switch:hover .cover-tile-btn,
+.cover-tile--switch:focus-within .cover-tile-btn {
+  border-color: var(--switch-brand);
 }
 
 .cover-tile-btn {
@@ -1476,6 +1589,15 @@ dialog::backdrop {
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.24);
+}
+
+.cover-tile--playstation .cover-tile-platform {
+  font-family: var(--font-ps);
+}
+
+.cover-tile--switch .cover-tile-platform {
+  font-family: var(--font-switch);
+  font-weight: 800;
 }
 
 .cover-tile-placeholder-title {
