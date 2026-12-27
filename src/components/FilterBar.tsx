@@ -111,12 +111,6 @@ export function FilterBar({
             )}
           </select>
 
-          {hasActiveFilters && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onClear}>
-              {t.clearFilters}
-            </button>
-          )}
-
           <div className="view-toggle" role="group" aria-label={t.viewModeLabel}>
             <button
               type="button"
@@ -142,8 +136,17 @@ export function FilterBar({
         </div>
       </div>
 
-      {totalCount > 0 && (
-        <div className="results-meta">{t.resultsCount(shownCount, totalCount)}</div>
+      {(totalCount > 0 || hasActiveFilters) && (
+        <div className="results-row">
+          {totalCount > 0 && (
+            <div className="results-meta">{t.resultsCount(shownCount, totalCount)}</div>
+          )}
+          {hasActiveFilters && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onClear}>
+              {t.clearFilters}
+            </button>
+          )}
+        </div>
       )}
     </section>
   );

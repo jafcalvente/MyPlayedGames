@@ -232,7 +232,7 @@ export const translations: Record<Language, Translations> = {
     searchLabel: 'Buscar juegos',
     filterPlatformAll: 'Todas',
     filterStatusLabel: 'Estado',
-    filterStatusAll: 'Todos los estados',
+    filterStatusAll: 'Cualquier estado',
     sortLabel: 'Ordenar',
     sortOptions: {
       playedDateDesc: 'Fecha jugado',
@@ -430,7 +430,7 @@ export const translations: Record<Language, Translations> = {
     searchLabel: 'Search games',
     filterPlatformAll: 'All',
     filterStatusLabel: 'Status',
-    filterStatusAll: 'All statuses',
+    filterStatusAll: 'Any status',
     sortLabel: 'Sort',
     sortOptions: {
       playedDateDesc: 'Played date',

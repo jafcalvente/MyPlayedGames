@@ -731,6 +731,13 @@ button.status-pill {
   gap: 8px;
 }
 
+.results-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .results-meta {
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -1838,6 +1845,24 @@ dialog::backdrop {
   .covers-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .filter-selects {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .filter-selects .select {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0.82rem;
+    padding: 7px 22px 7px 8px;
+    text-overflow: ellipsis;
+  }
+
+  .view-toggle {
+    flex-shrink: 0;
   }
 
   .modal-footer {
